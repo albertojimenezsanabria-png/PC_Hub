@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>PC Hub · Componentes, builds y noticias</title>
+<style>
+:root{--bg:#f1f1f5;--surface:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent-text:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:light only}
+html,body{background:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:20}
+.bar{max-width:1040px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-weight:700;letter-spacing:-.02em;font-size:1.1rem}
+.logo span{color:var(--accent)}
+nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+nav button.tab{background:none;border:0;color:var(--muted);font:inherit;font-size:.95rem;padding:8px 12px;border-radius:8px;cursor:pointer}
+nav button.tab:hover,nav button.tab.on{color:var(--text);background:var(--surface)}
+.dd{position:relative}
+.menu{display:none;position:absolute;top:100%;left:0;min-width:200px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.dd.open .menu{display:block}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-size:.92rem;padding:9px 12px;border-radius:7px;cursor:pointer}
+.menu button:hover{background:var(--bg)}
+main{max-width:1040px;margin:auto;padding:40px 20px 80px}
+section{display:none}
+section.on{display:block}
+h1{font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.03em;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 32px;max-width:560px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+select,input[type=email]{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.radios{display:flex;gap:16px;padding-top:8px}
+.radios label{display:flex;gap:6px;align-items:center;font-weight:400;color:var(--text);font-size:.95rem;margin:0}
+.btn{background:var(--accent);color:var(--accent-text);border:0;font:inherit;font-weight:600;padding:12px 22px;border-radius:9px;cursor:pointer;margin-top:24px}
+.btn:hover{opacity:.9}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0 0}
+.scroll{overflow-x:auto;margin-top:24px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;width:34%}
+td.win{color:var(--accent);font-weight:600}
+.note{font-size:.8rem;color:var(--muted);margin-top:16px}
+#result{margin-top:24px;display:none}
+#result h3{margin:0 0 8px}
+#result a{color:var(--accent)}
+.news{display:grid;gap:12px}
+.item{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.item:hover{border-color:var(--accent)}
+.item small{color:var(--muted)}
+.item h3{margin:4px 0;font-size:1.02rem}
+.item p{margin:0;color:var(--muted);font-size:.92rem}
+textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;resize:vertical;min-height:90px}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.vs{margin-top:28px}
+.vs-h{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem;margin-bottom:8px;gap:12px}
+.vs-bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.vs-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.vs-t{margin:10px 0 0;color:var(--muted);font-size:.88rem}
+.hero{padding:24px 0 36px}
+.hero h1{font-size:clamp(2.1rem,5vw,3.2rem);max-width:720px}
+.hero .btn{margin:0 8px 0 0}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+details{border-bottom:1px solid var(--line);padding:14px 2px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:10px 0 0}
+h2{font-size:1.2rem;letter-spacing:-.02em;margin:44px 0 16px}
+.big{font-size:2.2rem;font-weight:700;letter-spacing:-.03em;color:var(--accent);margin:4px 0}
+/* ===== Estilo tipo Versus ===== */
+:root{--bg:#fff;--vs:#5b3fe0;--ring:#3b4fe0}
+body{font-family:"Nunito Sans",Inter,system-ui,"Segoe UI",Arial,sans-serif}
+header{background:#000;border-color:#000}
+.bar,main{max-width:1200px}
+.bar{height:56px;padding:0 20px;flex-wrap:nowrap;justify-content:flex-start;gap:18px}
+.logo{color:#fff;font-size:1.5rem;font-weight:800;letter-spacing:-.04em}
+.logo span{color:#8b7bff}
+.cat{background:none;border:0;color:#fff;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.srch{width:180px;border:0;border-radius:2px;padding:7px 10px;font:inherit;font-size:.85rem;background:#fff;color:#111}
+nav{flex:1;justify-content:space-around;gap:0}
+nav button.tab{color:#fff;text-transform:uppercase;font-size:.74rem;font-weight:700;border-radius:0;padding:18px 8px;white-space:nowrap}
+nav button.tab:hover,nav button.tab.on{background:none;color:#fff;box-shadow:inset 0 -3px 0 var(--vs)}
+.menu{top:100%;background:var(--surface);border-radius:4px}
+.menu button{text-transform:none}
+.usr{display:flex;align-items:center;gap:16px;color:#fff;font-size:.8rem;font-weight:700}
+.crumb{font-size:.78rem;color:var(--muted);margin-bottom:26px}
+.lay{display:grid;grid-template-columns:230px 1fr}
+.side{padding-right:18px;border-right:1px solid var(--line)}
+.cmain{padding-left:28px;min-width:0}
+.side h4{display:flex;align-items:center;gap:8px;margin:24px 0 10px;font-size:1.05rem;font-weight:700}
+.side h4:first-child{margin-top:0}
+.side h4::before{content:"";width:13px;height:13px;border:2px solid var(--muted);border-radius:50%}
+.side button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-size:.82rem;padding:8px 4px;cursor:pointer}
+.side button:hover{color:var(--vs)}
+.side button.on{font-weight:800;color:var(--vs)}
+.side button.more{text-align:center;color:var(--vs);font-weight:800;font-size:.72rem;letter-spacing:.08em;padding:14px 0 4px}
+.pill{display:block;width:max-content;margin:0 auto 12px;background:#d9d9e3;color:#222;font-weight:800;font-size:.72rem;padding:3px 18px;border-radius:99px}
+.cmain h1{font-size:2.2rem;font-weight:800;letter-spacing:-.02em;margin:6px 0 16px}
+h1 small{color:var(--muted);font-weight:600;font-size:.7em}
+.tools{display:flex;justify-content:flex-end;margin-bottom:20px}
+.tools label{display:flex;gap:10px;align-items:center;margin:0;font-size:.95rem;font-weight:400;color:var(--text)}
+.tools select{width:auto;min-width:200px;border:1px solid #bbb;border-radius:4px;background:var(--surface)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-content:start}
+.mc{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;transition:box-shadow .2s}
+.mc:hover{box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.sc{position:absolute;top:10px;left:10px;width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid var(--ring);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#111;line-height:1;z-index:2}
+.sc b{font-size:.95rem;font-weight:800}.sc i{font-style:normal;font-size:.42rem;font-weight:700}
+.vsb{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:8px;background:#000;color:#fff;border:0;border-radius:10px;padding:7px 14px;font:inherit;cursor:pointer;z-index:2}
+.vsb em{font-style:normal;font-weight:900;font-size:.85rem}
+.vsb span{display:none;font-weight:600;font-size:.72rem;border-left:1px solid rgba(255,255,255,.45);padding-left:8px}
+.mc:hover .vsb,.vsb.added{background:var(--vs)}
+.mc:hover .vsb span,.vsb.added span{display:inline}
+.ph{position:relative;height:170px;padding:44px 22px 14px}
+.ph svg{width:100%;height:100%}
+.tag{position:absolute;right:12px;bottom:6px;background:#222;color:#fff;font-weight:800;font-size:.72rem;padding:6px 10px;border-radius:6px}
+.mi{padding:10px 16px 18px}
+.mi h3{font-size:1rem;font-weight:800;margin:6px 0 14px;min-height:2.6em;line-height:1.3}
+.mi small{display:block;color:var(--muted);font-size:.74rem;margin-bottom:4px}
+.mi .sp{margin-top:10px}
+.pb{height:5px;border-radius:9px;background:var(--line);overflow:hidden}
+.pb i{display:block;height:100%;background:linear-gradient(90deg,#f0b429,#7bc043)}
+.res{display:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin-top:32px}
+.res.on{display:block}
+.vs{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.vs:empty{display:none}
+#dock{display:none;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:250px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:30;overflow:hidden}
+.dh{background:var(--vs);color:#fff;padding:12px 14px;font-weight:700;font-size:.88rem;cursor:pointer;display:flex;gap:8px;align-items:center}
+.dh em{font-style:normal;font-weight:900}
+.dh span{margin-left:auto}
+.db{padding:10px 12px 12px}
+.di{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:600;padding:6px 0;border-bottom:1px solid var(--line)}
+.di .th{width:44px;height:30px;flex:none}
+.di .th svg{width:100%;height:100%}
+.di span{flex:1;line-height:1.25}
+.di button{width:26px;height:26px;display:grid;place-items:center;background:var(--line);border:0;border-radius:6px;color:var(--muted);cursor:pointer}
+.df{display:flex;align-items:center;gap:10px;margin-top:12px}
+#dock.min .db{display:none}
+#dock .btn{flex:1;margin:0;padding:10px;background:var(--vs);color:#fff;border-radius:99px;font-size:.85rem}
+#dock .btn:disabled{opacity:.4;cursor:not-allowed}
+.plus{width:34px;height:34px;border-radius:50%;border:0;background:var(--vs);color:#fff;font-size:1.2rem;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
+@media(max-width:900px){.bar{height:auto;flex-wrap:wrap;padding:10px 16px;gap:10px}nav{flex-wrap:wrap}nav button.tab{padding:8px 10px}}
+@media(max-width:760px){.lay{grid-template-columns:1fr}.side{border:0;padding:0 0 16px}.cmain{padding:0}}
+/* ===== Animaciones ===== */
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes grow{from{width:0}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.08)}100%{transform:scale(1)}}
+section.on{animation:fade .35s ease both}
+.mc{animation:fade .45s ease both;animation-delay:calc(var(--i,0)*35ms);transition:box-shadow .25s,transform .25s}
+.mc:hover{transform:translateY(-5px)}
+.mc .ph svg{transition:transform .35s ease}
+.mc:hover .ph svg{transform:scale(1.06)}
+.mc .pb i{animation:grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*35ms + .15s)}
+.cards.still .mc,.cards.still .mc .pb i{animation:none}
+.vsb{transition:background .2s,transform .15s}
+.vsb:active{transform:scale(.92)}
+.vsb.pop{animation:pop .4s ease}
+.btn,.plus,.cat,nav button.tab,.side button{transition:transform .15s,opacity .2s,background .2s,color .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active,.plus:active{transform:scale(.96)}
+.plus:hover{transform:rotate(90deg)}
+.side button:hover{transform:translateX(4px)}
+.item{transition:border-color .2s,transform .25s,box-shadow .25s}
+.item:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.dd.open .menu{animation:drop .2s ease}
+#dock{animation:slideUp .35s cubic-bezier(.2,.8,.2,1)}
+.di{animation:fade .3s ease both}
+.res.on,.vs:not(:empty),#result{animation:fade .4s ease both}
+.vs-bar i{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+details[open] p{animation:fade .3s ease}
+.big.bump{animation:bump .5s ease}
+select,input,textarea{transition:border-color .2s,box-shadow .2s}
+select:focus,input:focus,textarea:focus{box-shadow:0 0 0 4px rgba(91,63,224,.12)}
+/* ===== Paleta salvia · crema · melocotón ===== */
+:root{--sage:#A3AE98;--sage2:#BFC9B4;--cream:#EFE6DA;--peach:#F3C9B5;--bg:#F7F5F1;--surface:#fff;--text:#2F3629;--muted:#6E7766;--line:#E5DFD4;--accent:#6E7B62;--accent-text:#fff;--vs:#6E7B62;--ring:#A3AE98}
+html,body{background:var(--bg)}
+::selection{background:var(--peach);color:var(--text)}
+header{background:var(--sage);border-color:var(--sage)}
+.logo,.cat,nav button.tab,.usr{color:var(--text)}
+.logo span{color:#fff}
+nav button.tab:hover,nav button.tab.on{color:var(--text);box-shadow:inset 0 -3px 0 var(--text)}
+.srch{border-radius:6px;background:#fff}
+.menu button:hover{background:var(--cream)}
+.hero{background:linear-gradient(135deg,var(--cream) 0%,#fff 55%,var(--sage2) 100%);border-radius:20px;padding:44px 40px;margin-bottom:28px}
+.btn.ghost{background:rgba(255,255,255,.6);border-color:var(--sage)}
+.item:hover,.mc:hover{border-color:var(--peach)}
+.pill{background:var(--peach);color:var(--text)}
+.side h4::before{border-color:var(--sage)}
+.side button.on,.side button:hover,.side button.more{color:var(--vs)}
+.tools select{border-color:var(--line)}
+.sc{border-color:var(--ring);color:var(--text)}
+.vsb{background:var(--text)}
+.mc:hover .vsb,.vsb.added{background:var(--vs)}
+.tag{background:var(--text)}
+.ph{background:linear-gradient(180deg,var(--cream),transparent 85%);border-radius:8px 8px 0 0}
+.pb{background:var(--cream)}
+.pb i{background:linear-gradient(90deg,var(--peach),var(--sage))}
+.vs-bar{background:var(--peach)}
+.vs-bar i{background:linear-gradient(90deg,var(--accent),var(--sage))}
+td.win{color:var(--vs)}
+.di button{background:var(--cream)}
+.big{color:var(--vs)}
+#result a,#result h3{color:var(--vs)}
+select,input[type=email],textarea{background:#fff}
+select:focus,input:focus,textarea:focus{outline-color:var(--sage);box-shadow:0 0 0 4px rgba(163,174,152,.25)}
+footer{background:var(--cream);margin-top:20px}
+@media(max-width:600px){.hero{padding:28px 20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo">PC<span>Hub</span></div>
+  <button class="cat" onclick="show('home')">▦ CATEGORÍAS</button>
+  <input class="srch" id="srch" type="search" placeholder="Buscar modelo…" aria-label="Buscar modelo" oninput="searchNow()">
+  <nav>
+    <button class="tab on" id="t-home" onclick="show('home')">Inicio</button>
+    <div class="dd" id="dd">
+      <button class="tab" id="t-comp" onclick="toggleDD(event)">Componentes ▾</button>
+      <div class="menu">
+        <button onclick="show('gpu')">Comparación de GPU</button>
+        <button onclick="show('cpu')">Comparación de CPU</button>
+      </div>
+    </div>
+    <button class="tab" id="t-build" onclick="show('build')">Monta tu PC</button>
+    <button class="tab" id="t-psu" onclick="show('psu')">Fuente</button>
+    <button class="tab" id="t-news" onclick="show('news')">Noticias</button>  </nav>
+  <div class="usr"><span>ES</span><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c0-5 4-7.5 9-7.5s9 2.500 9 7.500z"/></svg></div>
+</div></header>
+
+<main>
+  <section id="home" class="on">
+    <div class="hero">
+      <h1>Todo lo que necesitas para elegir tu próximo PC.</h1>
+      <p class="lead">Compara componentes, calcula la fuente adecuada, recibe una recomendación a medida y mantente al día con el hardware.</p>
+      <button class="btn" onclick="show('build')">Monta tu PC</button>
+      <button class="btn ghost" onclick="show('gpu')">Comparar componentes</button>
+    </div>
+    <div class="grid">
+      <a class="item" href="#" onclick="show('gpu');return false"><h3>Comparar GPU</h3><p><span id="c-gpu"></span> tarjetas gráficas, desde la serie RTX 2000.</p></a>
+      <a class="item" href="#" onclick="show('cpu');return false"><h3>Comparar CPU</h3><p><span id="c-cpu"></span> procesadores, desde Ryzen 2000 hasta hoy.</p></a>
+      <a class="item" href="#" onclick="show('psu');return false"><h3>Calcular fuente</h3><p>Descubre cuántos vatios necesita tu equipo.</p></a>
+      <a class="item" href="#" onclick="show('news');return false"><h3>Noticias</h3><p>Lo más relevante del día en hardware.</p></a>
+    </div>
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Qué es el índice de rendimiento?</summary><p>Es un valor relativo y orientativo basado en pruebas generales de juegos. Sirve para comparar modelos entre sí, no como medida exacta.</p></details>
+    <details><summary>¿Merece la pena un PC montado o por piezas?</summary><p>Uno montado ahorra tiempo y suele incluir garantía conjunta. Por piezas permite ajustar cada componente y, normalmente, optimizar el precio.</p></details>
+    <details><summary>¿Qué es mejor, AMD o Intel?</summary><p>Depende del uso y del presupuesto. AMD destaca en juegos con sus modelos X3D y Intel suele rendir muy bien en tareas multinúcleo por precio.</p></details>
+    <details><summary>¿Cómo sé si podré ampliar mi PC en el futuro?</summary><p>Elige una placa con un socket vigente (como AM5), una fuente con margen de potencia y una caja con espacio y buena ventilación.</p></details>
+  </section>
+
+  <section id="psu">
+    <h1>Calculadora de fuente</h1>
+    <p class="lead">Estima la potencia que necesita tu equipo con un margen de seguridad.</p>
+    <div class="card">
+      <div class="grid">
+        <div><label for="pc">Procesador</label><select id="pc" onchange="calcPsu()"></select></div>
+        <div><label for="pg">Tarjeta gráfica</label><select id="pg" onchange="calcPsu()"></select></div>
+        <div><label for="pe">Discos, ventiladores y RGB</label>
+          <select id="pe" onchange="calcPsu()"><option value="80">Básico (1–2 discos)</option><option value="110" selected>Medio</option><option value="150">Muchos componentes</option></select></div>
+      </div>
+      <hr>
+      <p class="note" style="margin-top:20px">Consumo estimado: <strong id="pw"></strong></p>
+      <div class="big" id="pr"></div>
+      <p class="note">Fuente recomendada, con un 40% de margen. Elige siempre una unidad con certificación 80 PLUS Bronze o superior.</p>
+    </div>
+  </section>
+
+  <section id="gpu">
+    <div class="crumb">Inicio › Comparación de componentes › GPU</div>
+    <div class="lay">
+      <aside class="side" id="side-gpu"></aside>
+      <div class="cmain">
+        <span class="pill">TOP 10</span>
+        <h1>Comparación de GPU <small id="n-gpu"></small></h1>
+        <div class="tools"><label>Ordenar por: <select id="so-gpu" onchange="grid('gpu')"><option value="s">Puntuación</option><option value="n">Nombre</option><option value="w">Consumo</option></select></label></div>
+        <div class="cards" id="cards-gpu"></div>
+        <div class="scroll res" id="res-gpu"><table id="tb-gpu"></table></div>
+        <div class="vs" id="vs-gpu"></div>
+        <p class="note">Datos orientativos. Verifica siempre con la ficha oficial del fabricante.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="cpu">
+    <div class="crumb">Inicio › Comparación de componentes › CPU</div>
+    <div class="lay">
+      <aside class="side" id="side-cpu"></aside>
+      <div class="cmain">
+        <span class="pill">TOP 10</span>
+        <h1>Comparación de CPU <small id="n-cpu"></small></h1>
+        <div class="tools"><label>Ordenar por: <select id="so-cpu" onchange="grid('cpu')"><option value="s">Puntuación</option><option value="n">Nombre</option><option value="w">Consumo</option></select></label></div>
+        <div class="cards" id="cards-cpu"></div>
+        <div class="scroll res" id="res-cpu"><table id="tb-cpu"></table></div>
+        <div class="vs" id="vs-cpu"></div>
+        <p class="note">Datos orientativos. Verifica siempre con la ficha oficial del fabricante.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="build">
+    <h1>Monta tu PC</h1>
+    <p class="lead">Cuéntanos qué necesitas y te preparamos una recomendación a medida.</p>
+    <form class="card" id="f" onsubmit="return build(event)">
+      <div class="grid">
+        <div><label for="bud">Presupuesto</label>
+          <select id="bud"><option value="600">Hasta 600 €</option><option value="900">600 – 900 €</option><option value="1300" selected>900 – 1.300 €</option><option value="1800">1.300 – 1.800 €</option><option value="2500">Más de 1.800 €</option></select></div>
+        <div><label for="cb">Marca de CPU</label>
+          <select id="cb"><option>Indiferente</option><option>AMD</option><option>Intel</option></select></div>
+        <div><label for="gb">Marca de GPU</label>
+          <select id="gb"><option>Indiferente</option><option>NVIDIA</option><option>AMD</option></select></div>
+        <div><label for="use">Uso principal</label>
+          <select id="use"><option>Gaming</option><option>Edición de vídeo / 3D</option><option>Programación y trabajo</option><option>Ofimática y estudio</option></select></div>
+        <div><label>¿Quieres poder ampliar piezas en el futuro?</label>
+          <div class="radios"><label><input type="radio" name="up" value="Sí" checked> Sí</label><label><input type="radio" name="up" value="No"> No</label></div></div>
+        <div><label for="mode">Tipo de equipo</label>
+          <select id="mode"><option>Ya montado</option><option>Por piezas</option></select></div>
+      </div>
+      <div style="margin-top:20px"><label for="req">Requisitos extras</label>
+        <textarea id="req" placeholder="Ej.: PC silencioso, caja blanca, WiFi integrado, monitor 4K, quiero grabar y hacer streaming..."></textarea></div>
+      <hr>
+      <div style="margin-top:24px;max-width:420px">
+        <label for="mail">Tu Gmail (aquí enviaremos la respuesta)</label>
+        <input type="email" id="mail" placeholder="tunombre@gmail.com" pattern="[A-Za-z0-9._%+\-]+@gmail\.com" title="Introduce una dirección de Gmail" required>
+      </div>
+      <button class="btn" type="submit">Obtener recomendación</button>
+      <div id="result" class="card"></div>
+    </form>
+  </section>
+
+  <section id="news">
+    <h1>Últimas noticias</h1>
+    <p class="lead">Lo más relevante del día en el mundo del hardware.</p>
+    <div class="news" id="newsList"></div>
+    <p class="note" id="newsNote"></p>
+  </section>
+</main>
+<footer>© 2026 PCHub · Proyecto demostrativo</footer>
+<div id="dock"></div>
+
+<script>
+const IDX="Índice de rendimiento";
+const mk=(rows,keys)=>Object.fromEntries(rows.map(r=>[r[0],Object.fromEntries(keys.map((k,i)=>[k,r[i+1]]))]));
+const GPU=mk([
+ ["NVIDIA RTX 2060","6 GB GDDR6","160 W","1080p alto",78],
+ ["NVIDIA RTX 2060 Super","8 GB GDDR6","175 W","1080p alto",85],
+ ["NVIDIA RTX 2070","8 GB GDDR6","175 W","1080p alto",88],
+ ["NVIDIA RTX 2070 Super","8 GB GDDR6","215 W","1080p ultra",98],
+ ["NVIDIA RTX 2080","8 GB GDDR6","215 W","1440p medio",103],
+ ["NVIDIA RTX 2080 Super","8 GB GDDR6","250 W","1440p medio",108],
+ ["NVIDIA RTX 2080 Ti","11 GB GDDR6","250 W","1440p alto",125],
+ ["NVIDIA RTX 3050","8 GB GDDR6","130 W","1080p medio",70],
+ ["NVIDIA RTX 3060","12 GB GDDR6","170 W","1080p alto",90],
+ ["NVIDIA RTX 3060 Ti","8 GB GDDR6","200 W","1440p medio",113],
+ ["NVIDIA RTX 3070","8 GB GDDR6","220 W","1440p alto",125],
+ ["NVIDIA RTX 3070 Ti","8 GB GDDR6X","290 W","1440p alto",132],
+ ["NVIDIA RTX 3080","10 GB GDDR6X","320 W","4K",160],
+ ["NVIDIA RTX 3080 Ti","12 GB GDDR6X","350 W","4K",175],
+ ["NVIDIA RTX 3090","24 GB GDDR6X","350 W","4K",180],
+ ["NVIDIA RTX 3090 Ti","24 GB GDDR6X","450 W","4K",192],
+ ["NVIDIA RTX 4060","8 GB GDDR6","115 W","1080p alto",100],
+ ["NVIDIA RTX 4060 Ti","8 GB GDDR6","160 W","1080p ultra",118],
+ ["NVIDIA RTX 4060 Ti 16 GB","16 GB GDDR6","165 W","1080p ultra",120],
+ ["NVIDIA RTX 4070","12 GB GDDR6X","200 W","1440p alto",140],
+ ["NVIDIA RTX 4070 Super","12 GB GDDR6X","220 W","1440p alto",158],
+ ["NVIDIA RTX 4070 Ti","12 GB GDDR6X","285 W","1440p ultra",170],
+ ["NVIDIA RTX 4070 Ti Super","16 GB GDDR6X","285 W","1440p ultra",185],
+ ["NVIDIA RTX 4080","16 GB GDDR6X","320 W","4K",205],
+ ["NVIDIA RTX 4080 Super","16 GB GDDR6X","320 W","4K",215],
+ ["NVIDIA RTX 4090","24 GB GDDR6X","450 W","4K ultra",290],
+ ["NVIDIA RTX 5050","8 GB GDDR6","130 W","1080p medio",88],
+ ["NVIDIA RTX 5060","8 GB GDDR7","145 W","1080p alto",118],
+ ["NVIDIA RTX 5060 Ti 8 GB","8 GB GDDR7","180 W","1080p ultra",130],
+ ["NVIDIA RTX 5060 Ti","16 GB GDDR7","180 W","1080p ultra",135],
+ ["NVIDIA RTX 5070","12 GB GDDR7","250 W","1440p ultra",165],
+ ["NVIDIA RTX 5070 Ti","16 GB GDDR7","300 W","4K",200],
+ ["NVIDIA RTX 5080","16 GB GDDR7","360 W","4K",235],
+ ["NVIDIA RTX 5090","32 GB GDDR7","575 W","4K ultra",340],
+ ["AMD RX 6600","8 GB GDDR6","132 W","1080p medio",80],
+ ["AMD RX 7600","8 GB GDDR6","165 W","1080p alto",95],
+ ["AMD RX 7600 XT","16 GB GDDR6","190 W","1080p ultra",105],
+ ["AMD RX 7700 XT","12 GB GDDR6","245 W","1440p alto",140],
+ ["AMD RX 7800 XT","16 GB GDDR6","263 W","1440p ultra",160],
+ ["AMD RX 7900 GRE","16 GB GDDR6","260 W","1440p ultra",175],
+ ["AMD RX 7900 XT","20 GB GDDR6","315 W","4K",200],
+ ["AMD RX 7900 XTX","24 GB GDDR6","355 W","4K",235],
+ ["AMD RX 9070","16 GB GDDR6","220 W","1440p ultra",190],
+ ["AMD RX 9070 XT","16 GB GDDR6","304 W","4K",215],
+ ["Intel Arc A770","16 GB GDDR6","225 W","1080p medio",85],
+ ["Intel Arc B580","12 GB GDDR6","190 W","1080p alto",105]
+],["Memoria","Consumo","Resolución ideal",IDX]);
+const CPU=mk([
+ ["Intel Core i3-12100F","4 / 8","58 W","LGA1700",65],
+ ["Intel Core i5-12400F","6 / 12","65 W","LGA1700",85],
+ ["Intel Core i5-13400F","10 / 16","65 W","LGA1700",100],
+ ["Intel Core i5-13600K","14 / 20","125 W","LGA1700",125],
+ ["Intel Core i5-14600K","14 / 20","125 W","LGA1700",130],
+ ["Intel Core i7-13700K","16 / 24","125 W","LGA1700",145],
+ ["Intel Core i7-14700K","20 / 28","125 W","LGA1700",155],
+ ["Intel Core i9-13900K","24 / 32","125 W","LGA1700",170],
+ ["Intel Core i9-14900K","24 / 32","125 W","LGA1700",180],
+ ["Intel Core Ultra 5 245K","14 / 14","125 W","LGA1851",125],
+ ["Intel Core Ultra 7 265K","20 / 20","125 W","LGA1851",150],
+ ["Intel Core Ultra 9 285K","24 / 24","125 W","LGA1851",170],
+ ["AMD Ryzen 3 2200G","4 / 4","65 W","AM4",40],
+ ["AMD Ryzen 5 2400G","4 / 8","65 W","AM4",45],
+ ["AMD Ryzen 5 2600","6 / 12","65 W","AM4",52],
+ ["AMD Ryzen 5 2600X","6 / 12","95 W","AM4",55],
+ ["AMD Ryzen 7 2700","8 / 16","65 W","AM4",55],
+ ["AMD Ryzen 7 2700X","8 / 16","105 W","AM4",58],
+ ["AMD Ryzen 3 3100","4 / 8","65 W","AM4",58],
+ ["AMD Ryzen 3 3300X","4 / 8","65 W","AM4",66],
+ ["AMD Ryzen 5 3600","6 / 12","65 W","AM4",68],
+ ["AMD Ryzen 5 3600X","6 / 12","95 W","AM4",70],
+ ["AMD Ryzen 7 3700X","8 / 16","65 W","AM4",72],
+ ["AMD Ryzen 7 3800X","8 / 16","105 W","AM4",74],
+ ["AMD Ryzen 9 3900X","12 / 24","105 W","AM4",76],
+ ["AMD Ryzen 9 3950X","16 / 32","105 W","AM4",78],
+ ["AMD Ryzen 5 5500","6 / 12","65 W","AM4",72],
+ ["AMD Ryzen 5 5600","6 / 12","65 W","AM4",80],
+ ["AMD Ryzen 5 5600X","6 / 12","65 W","AM4",83],
+ ["AMD Ryzen 7 5700X","8 / 16","65 W","AM4",86],
+ ["AMD Ryzen 7 5800X","8 / 16","105 W","AM4",88],
+ ["AMD Ryzen 7 5800X3D","8 / 16","105 W","AM4",105],
+ ["AMD Ryzen 9 5900X","12 / 24","105 W","AM4",92],
+ ["AMD Ryzen 9 5950X","16 / 32","105 W","AM4",94],
+ ["AMD Ryzen 5 8600G","6 / 12","65 W","AM5",90],
+ ["AMD Ryzen 7 8700G","8 / 16","65 W","AM5",95],
+ ["AMD Ryzen 5 7600","6 / 12","65 W","AM5",100],
+ ["AMD Ryzen 5 7600X","6 / 12","105 W","AM5",106],
+ ["AMD Ryzen 7 7700","8 / 16","65 W","AM5",120],
+ ["AMD Ryzen 7 7700X","8 / 16","105 W","AM5",125],
+ ["AMD Ryzen 7 7800X3D","8 / 16","120 W","AM5",150],
+ ["AMD Ryzen 9 7900X","12 / 24","170 W","AM5",155],
+ ["AMD Ryzen 9 7900X3D","12 / 24","120 W","AM5",158],
+ ["AMD Ryzen 9 7950X","16 / 32","170 W","AM5",180],
+ ["AMD Ryzen 9 7950X3D","16 / 32","120 W","AM5",185],
+ ["AMD Ryzen 5 9600X","6 / 12","65 W","AM5",115],
+ ["AMD Ryzen 7 9700X","8 / 16","65 W","AM5",128],
+ ["AMD Ryzen 7 9800X3D","8 / 16","120 W","AM5",175],
+ ["AMD Ryzen 9 9900X","12 / 24","120 W","AM5",165],
+ ["AMD Ryzen 9 9950X","16 / 32","170 W","AM5",195],
+ ["AMD Ryzen 9 9950X3D","16 / 32","170 W","AM5",205]
+],["Núcleos / hilos","Consumo (TDP)","Socket",IDX]);
+const DB={gpu:[GPU],cpu:[CPU]};
+const $=id=>document.getElementById(id);
+
+const sel={gpu:[],cpu:[]},flt={gpu:{b:"",f:"",v:""},cpu:{b:"",f:"",v:""}};
+const ver=n=>/ Ti Super/.test(n)?"Ti Super":/ Ti\b/.test(n)?"Ti":/ Super/.test(n)?"Super":/ XTX/.test(n)?"XTX":/ XT\b/.test(n)?"XT":/ GRE/.test(n)?"GRE":"Base";
+const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FK={gpu:["Resolución ideal","Consumo"],cpu:["Socket","Consumo (TDP)"]};
+const fv=v=>String(v).split(" ")[0];
+function initCmp(k){grid(k)}
+const GC={NVIDIA:"#76b900",AMD:"#e4002b",Intel:"#0068b5"};
+function img(n,k){
+  const c=GC[n.split(" ")[0]]||"#888";
+  if(k==="cpu"){const pins=[0,1,2,3,4,5].map(i=>{const p=34+i*10;return `<path d="M${p} 12v10M${p} 98v10M12 ${p}h10M98 ${p}h10"/>`}).join("");
+    return `<svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#c7a54a" stroke-width="3">${pins}</g><rect x="22" y="22" width="76" height="76" rx="8" fill="#2b2f3a"/><rect x="38" y="38" width="44" height="44" rx="4" fill="#c9ccd6"/><circle cx="30" cy="30" r="3" fill="${c}"/></svg>`}
+  const fan=x=>`<circle cx="${x}" cy="40" r="24" fill="#0d0e12" stroke="#454854" stroke-width="2"/><circle cx="${x}" cy="40" r="16" fill="none" stroke="#6b6f7d" stroke-width="5" stroke-dasharray="7 5"/><circle cx="${x}" cy="40" r="6" fill="${c}"/>`;
+  return `<svg viewBox="0 0 220 80" aria-hidden="true"><rect x="5" y="8" width="200" height="62" rx="6" fill="#1b1d24"/><rect x="5" y="62" width="200" height="8" rx="3" fill="${c}" opacity=".85"/>${fan(45)}${fan(105)}${fan(165)}<rect x="205" y="12" width="8" height="54" fill="#9aa0ad"/></svg>`}
+const TR='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7z"/></svg>';
+const MORE={};
+function more(k,key){MORE[k+key]=!MORE[k+key];grid(k)}
+function grid(k,anim=true){
+  const d=DB[k][0],F=flt[k],[fk,wk]=FK[k],mx=Math.max(...Object.values(d).map(x=>x[IDX]));
+  const brands=[...new Set(Object.keys(d).map(n=>n.split(" ")[0]))],facs=[...new Set(Object.values(d).map(x=>fv(x[fk])))];
+  const opt=(t,key,list)=>{const all=["",...list],open=MORE[k+key],vis=open?all:all.slice(0,5);
+    return `<h4>${t}</h4>`+vis.map(v=>`<button class="${F[key]===v?"on":""}" onclick="setF('${k}','${key}','${v}')">${v||"Todas"}</button>`).join("")+(all.length>5?`<button class="more" onclick="more('${k}','${key}')">${open?"MOSTRAR MENOS":"MOSTRAR MÁS"}</button>`:"")};
+  const VO=["Base","Super","Ti","Ti Super","XT","XTX","GRE"],vers=VO.filter(v=>Object.keys(d).some(n=>ver(n)===v));
+  $("side-"+k).innerHTML=opt("Marca","b",brands)+(k==="gpu"?opt("Versión","v",vers):"")+opt(k==="gpu"?"Resolución":"Socket","f",facs);
+  $("cards-"+k).classList.toggle("still",!anim);
+  const q=$("srch").value.toLowerCase(),o=$("so-"+k).value;
+  const names=Object.keys(d).filter(n=>(!F.b||n.startsWith(F.b))&&(!F.f||fv(d[n][fk])===F.f)&&(!F.v||ver(n)===F.v)&&n.toLowerCase().includes(q))
+    .sort((a,b)=>o==="n"?a.localeCompare(b):o==="w"?parseInt(d[a][wk])-parseInt(d[b][wk]):d[b][IDX]-d[a][IDX]);
+  $("cards-"+k).innerHTML=names.map((n,j)=>{const p=Math.round(100*d[n][IDX]/mx),on=sel[k].includes(n);
+    return `<article class="mc" style="--i:${Math.min(j,16)}"><div class="sc"><b>${p}</b><i>Puntos</i></div><button class="vsb${on?" added":""}" onclick="tog('${k}','${n}')"><em>vs</em><span>${on?"✓ Añadido":"Añadir a comparación"}</span></button><div class="ph">${img(n,k)}<span class="tag">${d[n][wk]}</span></div><div class="mi"><h3>${n}</h3><small>Rendimiento</small><div class="pb"><i style="width:${p}%"></i></div><small class="sp">${Object.values(d[n]).slice(0,2).join(" · ")}</small></div></article>`}).join("")||`<p class="note">Sin resultados.</p>`;
+  $("n-"+k).textContent=`(${names.length})`;
+}
+function setF(k,key,v){flt[k][key]=v;grid(k)}
+function tog(k,n){const s=sel[k],i=s.indexOf(n);if(i>=0)s.splice(i,1);else{if(s.length>=2)s.shift();s.push(n)}
+  $("res-"+k).classList.remove("on");$("vs-"+k).innerHTML="";grid(k,false);renderDock();
+  if(i<0){const b=[...document.querySelectorAll("#cards-"+k+" .vsb")].find(x=>x.getAttribute("onclick")===`tog('${k}','${n}')`);if(b)b.classList.add("pop")}}
+function searchNow(){const k=document.querySelector("section.on").id;if(DB[k])grid(k)}
+function runCmp(k){cmp(k);const r=$("res-"+k);r.classList.add("on");r.scrollIntoView({behavior:"smooth"})}
+function renderDock(){
+  const k=document.querySelector("section.on").id,dk=$("dock");
+  if(!sel[k]||!sel[k].length){dk.style.display="none";return}
+  dk.style.display="block";
+  dk.innerHTML=`<div class="dh" onclick="$('dock').classList.toggle('min')"><em>vs</em> Lista de comparación <span>⌄</span></div><div class="db">${sel[k].map(n=>`<div class="di"><div class="th">${img(n,k)}</div><span>${n}</span><button onclick="tog('${k}','${n}')" aria-label="Quitar">${TR}</button></div>`).join("")}<div class="df"><button class="btn" ${sel[k].length<2?"disabled":""} onclick="runCmp('${k}')">${sel[k].length<2?"Añade otro":"Comparar"}</button><button class="plus" onclick="$('srch').focus()" aria-label="Añadir otro modelo">+</button></div></div>`;
+}
+function cmp(k){
+  const d=DB[k][0],[A,B]=sel[k];
+  let h=`<tr><th></th><th>${A}</th><th>${B}</th></tr>`;
+  Object.keys(d[A]).forEach(f=>{h+=`<tr><th>${f}</th><td>${d[A][f]}</td><td>${d[B][f]}</td></tr>`});
+  $("tb-"+k).innerHTML=h;
+  const sa=d[A][IDX],sb=d[B][IDX],pa=Math.round(100*sa/(sa+sb)),pb=100-pa;
+  const win=sa===sb?"Ambos ofrecen un rendimiento equivalente.":`${sa>sb?A:B} rinde aproximadamente un ${Math.round((Math.max(sa,sb)/Math.min(sa,sb)-1)*100)}% más.`;
+  $("vs-"+k).innerHTML=`<div class="vs-h"><span>${A} · ${pa}%</span><span>${pb}% · ${B}</span></div><div class="vs-bar"><i style="width:${REDUCE?pa:50}%"></i></div><p class="vs-t">${win} Índice de rendimiento relativo y orientativo.</p>`;
+  if(!REDUCE)setTimeout(()=>{const i=document.querySelector("#vs-"+k+" .vs-bar i");if(i)i.style.width=pa+"%"},120);
+}
+function show(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));
+  $(id==="gpu"||id==="cpu"?"t-comp":"t-"+id).classList.add("on");
+  $("dd").classList.remove("open");
+  renderDock();window.scrollTo(0,0);
+}
+function toggleDD(e){e.stopPropagation();$("dd").classList.toggle("open")}
+document.addEventListener("click",()=>$("dd").classList.remove("open"));
+
+async function build(e){
+  e.preventDefault();
+  const r=$("result"), btn=document.querySelector("#f .btn");
+  const txt=id=>{const s=$(id);return s.options[s.selectedIndex].text};
+  const datos={
+    presupuesto:txt("bud"), marcaCpu:$("cb").value, marcaGpu:$("gb").value,
+    uso:$("use").value, ampliable:document.querySelector("input[name=up]:checked").value,
+    tipoEquipo:$("mode").value, requisitos:$("req").value.trim(), email:$("mail").value.trim()
+  };
+  r.style.display="block"; r.innerHTML="<p>Preparando tu recomendación… (puede tardar unos segundos)</p>"; btn.disabled=true;
+  try{
+    const res=await fetch("https://pchub.app.n8n.cloud/webhook/pchub-monta-tu-pc",{
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(datos)});
+    if(!res.ok) throw new Error(res.status);
+    const d=await res.json();
+    r.innerHTML=d.html+'<p class="note">También te la enviamos a tu Gmail.</p>';
+  }catch(err){
+    r.innerHTML="<p>No se pudo obtener la recomendación. Inténtalo de nuevo en unos minutos.</p>";
+  }finally{ btn.disabled=false; }
+  return false;
+}
+
+  e.preventDefault();
+  const bud=+$("bud").value, cb=$("cb").value, gb=$("gb").value;
+  const tiers={600:["Ryzen 5 5500 / Core i3-12100F","RX 6600 o RTX 3050"],900:["Ryzen 5 7500F / Core i5-12400F","RTX 4060 o RX 7600"],1300:["Ryzen 5 7600 / Core i5-13400F","RTX 4060 Ti o RX 7700 XT"],1800:["Ryzen 7 7700 / Core i5-14600K","RTX 4070 Super o RX 7800 XT"],2500:["Ryzen 7 7800X3D / Core i7-14700K","RTX 4080 Super o RX 7900 XTX"]};
+  let [cpu,gpu]=tiers[bud];
+  const pick=(s,b)=>{const p=s.split(" / ");return b==="AMD"?p.find(x=>x.includes("Ryzen"))||p[0]:b==="Intel"?p.find(x=>x.includes("Core"))||p[0]:s};
+  cpu=pick(cpu,cb);
+  if(gb!=="Indiferente"){const p=gpu.split(" o ");gpu=p.find(x=>gb==="NVIDIA"?x.includes("RTX"):x.includes("RX"))||gpu}
+  const up=document.querySelector("input[name=up]:checked").value;
+  const extra=up==="Sí"?"Placa con socket actual, fuente de 650 W o más y caja con buena ventilación para futuras ampliaciones.":"Configuración cerrada y ajustada: placa y fuente optimizadas al coste.";
+  const ram=$("use").value.startsWith("Edición")?"32 GB DDR5":"16 GB DDR5";
+  const req=$("req").value.trim();
+  const txt=`Requisitos extras: ${req||"Ninguno"}\nUso: ${$("use").value}\nPresupuesto: hasta ${bud} €\nCPU: ${cpu}\nGPU: ${gpu}\nRAM: ${ram}\nTipo: ${$("mode").value}\nAmpliable: ${up}`;
+  const r=$("result");
+  r.style.display="block";
+  r.innerHTML=`<h3>Tu recomendación</h3><p><strong>CPU:</strong> ${cpu}<br><strong>GPU:</strong> ${gpu}<br><strong>RAM:</strong> ${ram}<br><strong>Formato:</strong> ${$("mode").value}</p><p>${extra}</p>${req?`<p><strong>Requisitos extras:</strong> ${req.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</p>`:""}<p><a href="mailto:${encodeURIComponent($("mail").value).replace('%40','@')}?subject=${encodeURIComponent("Mi recomendación de PC")}&body=${encodeURIComponent(txt)}">Enviar resumen a ${$("mail").value}</a></p>`;
+  return false;
+}
+
+/* ---- NOTICIAS ----
+ Para automatizarlas, apunta NEWS_URL a un endpoint tuyo que devuelva JSON:
+ [{"titulo":"","resumen":"","fuente":"","fecha":"","url":""}]
+ (por ejemplo, una función serverless que lea feeds RSS de medios de hardware). */
+const NEWS_URL="https://pchub.app.n8n.cloud/webhook/pchub-noticias";
+const DEMO=[
+ {titulo:"Nuevas GPU de gama media: filtraciones sobre rendimiento y precio",resumen:"Los rumores apuntan a mejoras notables en eficiencia frente a la generación actual.",fuente:"Ejemplo",fecha:"Hoy",url:"#"},
+ {titulo:"Los procesadores con caché 3D siguen dominando en juegos",resumen:"Las pruebas independientes confirman su ventaja en títulos exigentes con CPU.",fuente:"Ejemplo",fecha:"Hoy",url:"#"},
+ {titulo:"El precio de la memoria DDR5 sigue en movimiento",resumen:"Analistas observan variaciones en los kits de alta capacidad.",fuente:"Ejemplo",fecha:"Hoy",url:"#"},
+ {titulo:"Actualización de BIOS mejora la compatibilidad en placas AM5",resumen:"Los fabricantes liberan versiones con ajustes de estabilidad para memorias rápidas.",fuente:"Ejemplo",fecha:"Hoy",url:"#"}];
+async function loadNews(){
+  let list=DEMO, live=false;
+  try{
+    const r=await fetch(NEWS_URL); const d=await r.json();
+    const n0=(d.noticias||[]).filter(n=>n.titulo);
+    if(n0.length){
+      list=n0.map(n=>({titulo:n.titulo, resumen:n.resumen,
+        fuente:n.fuente+(n.categoria?" · "+n.categoria:""),
+        fecha:new Date(n.createdAt).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),
+        url:n.enlace}));
+      live=true;
+    }
+  }catch(e){}
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  $("newsList").innerHTML=list.map(n=>`<a class="item" href="${esc(n.url)}" target="_blank" rel="noopener"><small>${esc(n.fuente)} · ${esc(n.fecha)}</small><h3>${esc(n.titulo)}</h3><p>${esc(n.resumen)}</p></a>`).join("");
+  $("newsNote").textContent=live?"Actualizado automáticamente a las 08:00 y 14:00.":"Noticias de ejemplo.";
+}
+
+function calcPsu(){
+  const w=s=>parseInt(s,10),c=w(CPU[$("pc").value]["Consumo (TDP)"]),g=w(GPU[$("pg").value]["Consumo"]),t=c+g+w($("pe").value);
+  $("pw").textContent=`${t} W (CPU ${c} W + GPU ${g} W + resto)`;
+  countTo($("pr"),Math.ceil(t*1.4/50)*50," W");
+}
+function countTo(el,to,suf){
+  const from=parseInt(el.textContent)||0;cancelAnimationFrame(el._r);
+  if(REDUCE||from===to){el.textContent=to+suf;return}
+  el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump");
+  const t0=performance.now(),D=500;
+  const step=t=>{const x=Math.min(1,(t-t0)/D),e=1-Math.pow(1-x,3);el.textContent=Math.round(from+(to-from)*e)+suf;if(x<1)el._r=requestAnimationFrame(step)};
+  el._r=requestAnimationFrame(step);
+}
+function initPsu(){
+  $("pc").innerHTML=Object.keys(CPU).map(x=>`<option>${x}</option>`).join("");
+  $("pg").innerHTML=Object.keys(GPU).map(x=>`<option>${x}</option>`).join("");
+  $("pc").value="AMD Ryzen 7 7800X3D";$("pg").value="NVIDIA RTX 4070 Super";calcPsu();
+}
+initPsu();initCmp("gpu");initCmp("cpu");loadNews();
+$("c-gpu").textContent=Object.keys(GPU).length;$("c-cpu").textContent=Object.keys(CPU).length;
+</script>
+</body>
+</html>
